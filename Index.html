@@ -1,2 +1,533 @@
-# Kishan-crypto-rechucher-
-Hello I am kishan verma and I recherce for top 100 coins jo ki future hai in visit under my website 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kishan Kepto - Crypto Dashboard</title>
+<style>
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #eee;
+  }
+  .container {
+    max-width: 450px;
+    margin: 50px auto;
+    background: rgba(0,0,0,0.7);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 0 15px #111;
+  }
+  h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    margin: 12px 0 6px;
+  }
+  input[type="tel"], input[type="password"], input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+  }
+  button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    background: #00b894;
+    border: none;
+    color: white;
+    font-size: 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.3s ease;
+  }
+  button:hover {
+    background: #55efc4;
+    color: #222;
+  }
+  .toggle-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+  .toggle-buttons button {
+    background: transparent;
+    border: 2px solid #00b894;
+    color: #00b894;
+    width: 120px;
+    font-weight: 700;
+    border-radius: 30px;
+    cursor: pointer;
+  }
+  .toggle-buttons button.active {
+    background: #00b894;
+    color: white;
+  }
+  .error, .success {
+    margin-top: 12px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .error {
+    color: #ff7675;
+  }
+  .success {
+    color: #55efc4;
+  }
+  #captcha-img {
+    margin-top: 10px;
+    background: #111;
+    letter-spacing: 5px;
+    font-size: 24px;
+    font-weight: 900;
+    text-align: center;
+    border-radius: 8px;
+    padding: 8px;
+    user-select: none;
+    font-family: monospace;
+  }
+
+  /* Dashboard */
+
+  #dashboard {
+    max-width: 1000px;
+    margin: 40px auto;
+    background: rgba(20,20,20,0.85);
+    border-radius: 15px;
+    padding: 20px;
+    display: none;
+    color: white;
+  }
+  #dashboard h2 {
+    text-align: center;
+  }
+  #userMobileDisplay {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: #00b894;
+    font-weight: 700;
+  }
+  #logoutBtn {
+    background: #d63031;
+    max-width: 120px;
+    margin: 0 auto 30px auto;
+    display: block;
+  }
+  #coinContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    justify-content: center;
+  }
+  .coinCard {
+    background: #0984e3;
+    border-radius: 15px;
+    padding: 15px;
+    width: 180px;
+    box-shadow: 0 0 10px #0984e3cc;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .coinCard:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 20px #00cec9cc;
+  }
+  .coinCard h3 {
+    margin: 0 0 8px;
+  }
+  .coinCard p {
+    margin: 4px 0;
+    font-weight: 600;
+  }
+
+  /* Chart Modal */
+  #chartModal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.95);
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+  }
+  #chartModal.active {
+    display: flex;
+  }
+  #chartContent {
+    background: #222;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 900px;
+    width: 95%;
+    position: relative;
+  }
+  #closeChartBtn {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: #d63031;
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  canvas {
+    max-width: 100%;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="container" id="authContainer">
+  <div class="toggle-buttons">
+    <button id="btnLogin" class="active">लॉगिन</button>
+    <button id="btnRegister">रजिस्टर</button>
+  </div>
+
+  <form id="loginForm">
+    <label for="loginMobile">मोबाइल नंबर</label>
+    <input type="tel" id="loginMobile" maxlength="10" placeholder="मोबाइल नंबर डालें" required />
+
+    <label for="loginPassword">पासवर्ड</label>
+    <input type="password" id="loginPassword" placeholder="पासवर्ड डालें" required />
+
+    <label>कैप्चा</label>
+    <div id="loginCaptcha" class="captcha-box"></div>
+    <input type="text" id="loginCaptchaInput" placeholder="कैप्चा दर्ज करें" required />
+
+    <button type="submit">लॉगिन करें</button>
+    <div class="error" id="loginError"></div>
+  </form>
+
+  <form id="registerForm" style="display:none;">
+    <label for="registerMobile">मोबाइल नंबर</label>
+    <input type="tel" id="registerMobile" maxlength="10" placeholder="मोबाइल नंबर डालें" required />
+
+    <label for="registerPassword">पासवर्ड</label>
+    <input type="password" id="registerPassword" placeholder="पासवर्ड डालें" required />
+
+    <label for="registerConfirmPassword">पासवर्ड कन्फर्म करें</label>
+    <input type="password" id="registerConfirmPassword" placeholder="पासवर्ड कन्फर्म करें" required />
+
+    <label>कैप्चा</label>
+    <div id="registerCaptcha" class="captcha-box"></div>
+    <input type="text" id="registerCaptchaInput" placeholder="कैप्चा दर्ज करें" required />
+
+    <button type="submit">रजिस्टर करें</button>
+    <div class="error" id="registerError"></div>
+    <div class="success" id="registerSuccess"></div>
+  </form>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+  <h2>स्वागत है, <span id="userMobileDisplay"></span></h2>
+  <button id="logoutBtn">लॉगआउट</button>
+  <div id="coinContainer"></div>
+</div>
+
+<!-- Chart Modal -->
+<div id="chartModal">
+  <div id="chartContent">
+    <button id="closeChartBtn">बंद करें</button>
+    <canvas id="coinChart"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+  // UI Elements
+  const btnLogin = document.getElementById('btnLogin');
+  const btnRegister = document.getElementById('btnRegister');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  const authContainer = document.getElementById('authContainer');
+  const dashboard = document.getElementById('dashboard');
+  const userMobileDisplay = document.getElementById('userMobileDisplay');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const loginError = document.getElementById('loginError');
+  const registerError = document.getElementById('registerError');
+  const registerSuccess = document.getElementById('registerSuccess');
+
+  const loginCaptchaBox = document.getElementById('loginCaptcha');
+  const loginCaptchaInput = document.getElementById('loginCaptchaInput');
+  const registerCaptchaBox = document.getElementById('registerCaptcha');
+  const registerCaptchaInput = document.getElementById('registerCaptchaInput');
+
+  // Toggle forms
+  btnLogin.addEventListener('click', () => {
+    btnLogin.classList.add('active');
+    btnRegister.classList.remove('active');
+    loginForm.style.display = 'block';
+    registerForm.style.display = 'none';
+    clearMessages();
+    generateCaptcha('loginCaptcha');
+  });
+
+  btnRegister.addEventListener('click', () => {
+    btnRegister.classList.add('active');
+    btnLogin.classList.remove('active');
+    registerForm.style.display = 'block';
+    loginForm.style.display = 'none';
+    clearMessages();
+    generateCaptcha('registerCaptcha');
+  });
+
+  // Captcha generator function
+  function generateCaptcha(id) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let captcha = '';
+    for(let i=0; i<5; i++) {
+      captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    document.getElementById(id).textContent = captcha;
+    return captcha;
+  }
+
+  // Store current captchas
+  let currentLoginCaptcha = generateCaptcha('loginCaptcha');
+  let currentRegisterCaptcha = generateCaptcha('registerCaptcha');
+
+  // Mobile validation
+  function validMobile(mobile) {
+    return /^[6-9]\d{9}$/.test(mobile);
+  }
+
+  // Clear error/success messages
+  function clearMessages() {
+    loginError.textContent = '';
+    registerError.textContent = '';
+    registerSuccess.textContent = '';
+  }
+
+  // Simple localStorage-based users storage
+  // Passwords stored as plain text here for demo purposes ONLY.
+  // NEVER do this in real applications!
+
+  // Register form submit handler
+  registerForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearMessages();
+
+    const mobile = document.getElementById('registerMobile').value.trim();
+    const password = document.getElementById('registerPassword').value;
+    const confirmPassword = document.getElementById('registerConfirmPassword').value;
+    const captchaInput = registerCaptchaInput.value.trim().toUpperCase();
+
+    if(!validMobile(mobile)) {
+      registerError.textContent = 'अमान्य मोबाइल नंबर!';
+      return;
+    }
+    if(password.length < 6) {
+      registerError.textContent = 'पासवर्ड कम से कम 6 अक्षर का होना चाहिए!';
+      return;
+    }
+    if(password !== confirmPassword) {
+      registerError.textContent = 'पासवर्ड मेल नहीं खाते!';
+      return;
+    }
+    if(captchaInput !== currentRegisterCaptcha) {
+      registerError.textContent = 'कैप्चा गलत है!';
+      currentRegisterCaptcha = generateCaptcha('registerCaptcha');
+      return;
+    }
+
+    let users = JSON.parse(localStorage.getItem('kishanUsers') || '{}');
+    if(users[mobile]) {
+      registerError.textContent = 'यह मोबाइल नंबर पहले से रजिस्टर्ड है!';
+      return;
+    }
+
+    users[mobile] = { password };
+    localStorage.setItem('kishanUsers', JSON.stringify(users));
+
+    registerSuccess.textContent = 'रजिस्ट्रेशन सफल हुआ! अब आप लॉगिन कर सकते हैं।';
+
+    setTimeout(() => {
+      btnLogin.click();
+      loginForm.reset();
+      registerForm.reset();
+      clearMessages();
+    }, 2000);
+  });
+
+  // Login form submit handler
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearMessages();
+
+    const mobile = document.getElementById('loginMobile').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const captchaInput = loginCaptchaInput.value.trim().toUpperCase();
+
+    if(!validMobile(mobile)) {
+      loginError.textContent = 'अमान्य मोबाइल नंबर!';
+      return;
+    }
+    if(password.length < 6) {
+      loginError.textContent = 'पासवर्ड कम से कम 6 अक्षर का होना चाहिए!';
+      return;
+    }
+    if(captchaInput !== currentLoginCaptcha) {
+      loginError.textContent = 'कैप्चा गलत है!';
+      currentLoginCaptcha = generateCaptcha('loginCaptcha');
+      return;
+    }
+
+    let users = JSON.parse(localStorage.getItem('kishanUsers') || '{}');
+    if(!users[mobile] || users[mobile].password !== password) {
+      loginError.textContent = 'मोबाइल नंबर या पासवर्ड गलत है!';
+      return;
+    }
+
+    // Login successful
+    authContainer.style.display = 'none';
+    dashboard.style.display = 'block';
+    userMobileDisplay.textContent = mobile;
+
+    loadCoins();
+  });
+
+  // Logout
+  logoutBtn.addEventListener('click', () => {
+    dashboard.style.display = 'none';
+    authContainer.style.display = 'block';
+    loginForm.reset();
+    registerForm.reset();
+    clearMessages();
+    currentLoginCaptcha = generateCaptcha('loginCaptcha');
+    currentRegisterCaptcha = generateCaptcha('registerCaptcha');
+  });
+
+  // Load top 100 coins from CoinGecko API
+  async function loadCoins() {
+    const coinContainer = document.getElementById('coinContainer');
+    coinContainer.innerHTML = '<p style="text-align:center;">लोड हो रहा है...</p>';
+
+    try {
+      const response = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=inr&order=market_cap_desc&per_page=100&page=1&sparkline=false');
+      const coins = await response.json();
+
+      coinContainer.innerHTML = '';
+      coins.forEach(coin => {
+        const coinCard = document.createElement('div');
+        coinCard.classList.add('coinCard');
+        coinCard.innerHTML = `
+          <h3>${coin.name} (${coin.symbol.toUpperCase()})</h3>
+          <p>कीमत: ₹${coin.current_price.toLocaleString()}</p>
+          <p>24 घंटे की वृद्धि: <span style="color:${coin.price_change_percentage_24h >= 0 ? '#00ff00' : '#ff4d4d'};">
+          ${coin.price_change_percentage_24h.toFixed(2)}%</span></p>
+        `;
+        coinCard.addEventListener('click', () => showCoinChart(coin.id, coin.name));
+        coinContainer.appendChild(coinCard);
+      });
+    } catch(err) {
+      coinContainer.innerHTML = `<p style="text-align:center; color:#ff7675;">डेटा लोड करने में समस्या हुई। कृपया बाद में पुनः प्रयास करें।</p>`;
+    }
+  }
+
+  // Chart modal and Chart.js
+  const chartModal = document.getElementById('chartModal');
+  const closeChartBtn = document.getElementById('closeChartBtn');
+  const ctx = document.getElementById('coinChart').getContext('2d');
+  let chartInstance = null;
+
+  closeChartBtn.addEventListener('click', () => {
+    chartModal.classList.remove('active');
+    if(chartInstance) {
+      chartInstance.destroy();
+      chartInstance = null;
+    }
+  });
+
+  // Fetch 5 year market data and show chart
+  async function showCoinChart(coinId, coinName) {
+    chartModal.classList.add('active');
+    try {
+      const response = await fetch(`https://api.coingecko.com/api/v3/coins/${coinId}/market_chart?vs_currency=inr&days=1825`);
+      const data = await response.json();
+      const prices = data.prices.map(item => ({ x: new Date(item[0]), y: item[1] }));
+
+      if(chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          datasets: [{
+            label: `${coinName} कीमत (5 साल)`,
+            data: prices,
+            borderColor: '#00b894',
+            backgroundColor: 'rgba(0,184,148,0.3)',
+            fill: true,
+            pointRadius: 0,
+            tension: 0.2,
+          }]
+        },
+        options: {
+          responsive: true,
+          parsing: false,
+          interaction: {
+            intersect: false,
+            mode: 'nearest',
+          },
+          scales: {
+            x: {
+              type: 'time',
+              time: {
+                unit: 'month',
+                tooltipFormat: 'dd MMM yyyy',
+              },
+              title: {
+                display: true,
+                text: 'समय',
+              }
+            },
+            y: {
+              title: {
+                display: true,
+                text: 'कीमत (₹)'
+              },
+              ticks: {
+                callback: (val) => `₹${val.toLocaleString()}`
+              }
+            }
+          },
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: ctx => `₹${ctx.parsed.y.toLocaleString()}`,
+              }
+            },
+            legend: {
+              labels: {
+                font: {
+                  size: 16
+                }
+              }
+            }
+          }
+        }
+      });
+
+    } catch(err) {
+      alert('चार्ट लोड करने में त्रुटि। कृपया बाद में पुनः प्रयास करें।');
+      chartModal.classList.remove('active');
+    }
+  }
+
+</script>
+
+</body>
+</html>
